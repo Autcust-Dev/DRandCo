@@ -11,7 +11,7 @@ export interface Props {
 const {
   title,
   description,
-  image = "/default-og-image.jpg", // You can replace this with a real default image
+  image = "/favicon.jpg",
   canonicalUrl = Astro.url.href,
   type = "website",
   noindex = false,
@@ -55,7 +55,7 @@ const {
 <meta property="twitter:image" content={new URL(image, Astro.url)} />
 
 <!-- Designed, Developed & Powered by Autcust ,  https://autcust.com/ -->
-<script type="application/ld+json" set:html={JSON.stringify({
+<script is:inline type="application/ld+json" set:html={JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebPage",
   "url": canonicalUrl,

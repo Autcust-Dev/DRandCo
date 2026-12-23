@@ -3,19 +3,21 @@ import { db } from '../lib/firebase';
 
 const SITE_URL = 'https://www.dineshreddyco.com';
 
+const escapeXml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+
 export const GET: APIRoute = async () => {
   try {
-    const urls = [];
+    const urls: string[] = [];
     
     // Add static pages
     urls.push(`${SITE_URL}/`);
     
-    // Fetch apps
-    const appsSnapshot = await db.collection('apps').get();
-    appsSnapshot.forEach((doc) => {
-      urls.push(`${SITE_URL}/apps/${doc.id}`);
-    });
-
     // Fetch policies
     const policiesSnapshot = await db.collection('policies').get();
     policiesSnapshot.forEach((doc) => {
@@ -39,7 +41,7 @@ export const GET: APIRoute = async () => {
           urls.push(`${SITE_URL}/p/${item.slug}`);
         } else if (item.type === 'link' && item.url) {
           if (item.url.startsWith('/')) {
-             urls.push(`${SITE_URL}${item.url === '/' ? '' : item.url}`);
+             urls.push(`${SITE_URL}${item.url}`);
           }
         } else if (item.type === 'submenu' && item.items) {
           parseItems(item.items); // Recursive call for grandchildren
@@ -60,7 +62,7 @@ export const GET: APIRoute = async () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${uniqueUrls.map((url) => `
   <url>
-    <loc>${url}</loc>
+    <loc>${escapeXml(url)}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

@@ -2,7 +2,6 @@
 import SEO from '../components/SEO.astro';
 import '../styles/global.css';
 import { db } from '../lib/firebase';
-import AppLink from '../components/AppLink.astro';
 
 // Ensure Vercel doesn't infinitely cache this SSR page, but keeps it fast
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
@@ -10,7 +9,6 @@ Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=
 let homeHtml = ``;
 let policies: any[] = [];
 
-let apps: any[] = [];
 let menus: any[] = [];
 
 try {
@@ -23,9 +21,6 @@ try {
 			homeHtml = `<h1 style="font-size: 3.5rem; margin-bottom: 1.5rem;">${data.headline}</h1>\n<p style="color: var(--text-muted); font-size: 1.25rem; margin-bottom: 2rem; max-width: 1000px; margin-left: auto; margin-right: auto;">${data.description}</p>`;
 		}
 	}
-
-	const appsSnapshot = await db.collection('apps').get();
-	apps = appsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
 	try {
 		const menusSnapshot = await db.collection('menus').orderBy('order', 'asc').get();
@@ -51,7 +46,7 @@ try {
 		/>
 
 		<!-- Analytics -->
-		<script defer src="/_vercel/insights/script.js"></script>
+		<script is:inline defer src="/_vercel/insights/script.js"></script>
 		<style>
 			.hamburger-menu {
 				position: fixed;

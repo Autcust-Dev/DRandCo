@@ -21,11 +21,8 @@ try {
 }
 
 if (!policy) {
-	// Fallback check: Did the user accidentally link to an app or doc using a relative link?
+	// Fallback check: Did the user accidentally link to a doc using a relative link?
 	try {
-		const appDoc = await db.collection('apps').doc(slug).get();
-		if (appDoc.exists) return Astro.redirect(`/apps/${slug}`);
-		
 		const docFile = await db.collection('docs').doc(slug).get();
 		if (docFile.exists) return Astro.redirect(`/docs/${slug}`);
 	} catch (e) {
@@ -48,7 +45,7 @@ const updatedDate = new Date(policy.date).toDateString();
 		/>
 
 		<!-- Analytics -->
-		<script defer src="/_vercel/insights/script.js"></script>
+		<script is:inline defer src="/_vercel/insights/script.js"></script>
 	</head>
 	<body>
 		<main class="container">

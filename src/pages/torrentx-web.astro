@@ -9,7 +9,7 @@ import '../styles/global.css';
 			title="TorrentX Web-Client | DineshReddy&Co"
 			description="A fully functional client-side web torrent client."
 		/>
-		<script src="https://cdn.jsdelivr.net/npm/webtorrent@latest/webtorrent.min.js"></script>
+		<script is:inline src="https://cdn.jsdelivr.net/npm/webtorrent@latest/webtorrent.min.js"></script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -210,31 +210,67 @@ import '../styles/global.css';
 		</main>
 
 		<script>
-            let client = null;
-			let currentTorrent = null;
+            interface TorrentFile {
+                name: string;
+                length: number;
+                appendTo(container: HTMLElement): void;
+                getBlobURL(callback: (err: Error | null, url: string) => void): void;
+            }
 
-			const torrentIdInput = document.getElementById('torrentId');
-			const btnDownload = document.getElementById('btn-download');
-			const btnWatch = document.getElementById('btn-watch');
-			const btnPauseResume = document.getElementById('btn-pause-resume');
-			const statusPanel = document.getElementById('status-panel');
-			const progressBar = document.getElementById('progress-bar');
-			const progressText = document.getElementById('progress-text');
-			const speedDown = document.getElementById('speed-down');
-			const speedUp = document.getElementById('speed-up');
-			const peersText = document.getElementById('peers-count');
-			const downloadedText = document.getElementById('downloaded-text');
-            const timeRemainingText = document.getElementById('time-remaining');
-            const torrentName = document.getElementById('torrent-name');
-			const filesList = document.getElementById('files-list');
-			const mediaContainer = document.getElementById('media-container');
-            const errorMessage = document.getElementById('error-message');
+            interface Torrent {
+                name?: string;
+                files: TorrentFile[];
+                length: number;
+                progress: number;
+                downloaded: number;
+                downloadSpeed: number;
+                uploadSpeed: number;
+                numPeers: number;
+                timeRemaining?: number;
+                on(event: 'download' | 'done', listener: () => void): void;
+                pause(): void;
+                resume(): void;
+                destroy(): void;
+            }
+
+            interface WebTorrentClient {
+                add(torrentId: string, onTorrent: (torrent: Torrent) => void): void;
+            }
+
+            // Loaded as a global by the WebTorrent CDN script in <head>
+            type WebTorrentWindow = Window & { WebTorrent?: new () => WebTorrentClient };
+
+            function getElement<T extends HTMLElement = HTMLElement>(id: string): T {
+                const element = document.getElementById(id);
+                if (!element) throw new Error(`Missing element: #${id}`);
+                return element as T;
+            }
+
+            let client: WebTorrentClient | null = null;
+			let currentTorrent: Torrent | null = null;
+
+			const torrentIdInput = getElement<HTMLInputElement>('torrentId');
+			const btnDownload = getElement<HTMLButtonElement>('btn-download');
+			const btnWatch = getElement<HTMLButtonElement>('btn-watch');
+			const btnPauseResume = getElement<HTMLButtonElement>('btn-pause-resume');
+			const statusPanel = getElement('status-panel');
+			const progressBar = getElement('progress-bar');
+			const progressText = getElement('progress-text');
+			const speedDown = getElement('speed-down');
+			const speedUp = getElement('speed-up');
+			const peersText = getElement('peers-count');
+			const downloadedText = getElement('downloaded-text');
+            const timeRemainingText = getElement('time-remaining');
+            const torrentName = getElement('torrent-name');
+			const filesList = getElement('files-list');
+			const mediaContainer = getElement('media-container');
+            const errorMessage = getElement('error-message');
 
             const mediaExtensions = ['.mp4', '.webm', '.mkv', '.ogg', '.mp3', '.wav'];
             let isPaused = false;
 
-			function formatBytes(bytes, decimals = 2) {
-				if (!+bytes) return '0 B';
+			function formatBytes(bytes: number, decimals = 2) {
+				if (!bytes) return '0 B';
 				const k = 1024;
 				const dm = decimals < 0 ? 0 : decimals;
 				const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -242,15 +278,17 @@ import '../styles/global.css';
 				return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 			}
 
-            function showError(msg) {
+            function showError(msg: string) {
                 errorMessage.textContent = msg;
                 setTimeout(() => errorMessage.textContent = '', 5000);
             }
 
-            function initClient() {
-                if (!client) {
-                    client = new window.WebTorrent();
+            function getClient(): WebTorrentClient | null {
+                const { WebTorrent } = window as WebTorrentWindow;
+                if (!client && WebTorrent) {
+                    client = new WebTorrent();
                 }
+                return client;
             }
 
             function resetUI() {
@@ -276,8 +314,9 @@ import '../styles/global.css';
                 isPaused = false;
             }
 
-			function startTorrent(action) {
-                if (!window.WebTorrent) {
+			function startTorrent(action: 'download' | 'watch') {
+                const activeClient = getClient();
+                if (!activeClient) {
                     showError('WebTorrent library is still loading. Please try again in a moment.');
                     return;
                 }
@@ -288,10 +327,9 @@ import '../styles/global.css';
 					return;
 				}
 
-                initClient();
                 resetUI();
 
-				client.add(torrentId, (torrent) => {
+				activeClient.add(torrentId, (torrent) => {
                     currentTorrent = torrent;
                     torrentName.textContent = torrent.name || 'Unknown Torrent';
                     btnDownload.disabled = false;
@@ -356,7 +394,7 @@ import '../styles/global.css';
                         filesList.appendChild(fileEl);
                     });
 
-					torrent.on('download', (bytes) => {
+					torrent.on('download', () => {
 						const progress = Math.round(torrent.progress * 100 * 100) / 100;
 						progressBar.style.width = `${progress}%`;
 						progressText.textContent = `${progress}%`;
@@ -404,7 +442,7 @@ import '../styles/global.css';
                 }
             });
 
-            document.getElementById('test-torrent-link').addEventListener('click', (e) => {
+            getElement('test-torrent-link').addEventListener('click', (e) => {
                 e.preventDefault();
                 // Sintel, a free, open-source movie seeded by WebTorrent
                 torrentIdInput.value = 'magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel&tr=udp%3A%2F%2Fexplodie.org%3A6969&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969&tr=udp%3A%2F%2Ftracker.empire-js.us%3A1337&tr=udp%3A%2F%2Ftracker.leechers-paradise.org%3A6969&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337&tr=wss%3A%2F%2Ftracker.btorrent.xyz&tr=wss%3A%2F%2Ftracker.fastcast.nz&tr=wss%3A%2F%2Ftracker.openwebtorrent.com&ws=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2F&xs=https%3A%2F%2Fwebtorrent.io%2Ftorrents%2Fsintel.torrent';
