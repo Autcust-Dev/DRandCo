@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { db } from '../lib/firebase';
+import { getCollection } from '../lib/firebase';
 import { menuItemHref } from '../lib/menu';
 
 const SITE_URL = 'https://www.dineshreddyco.com';
@@ -19,21 +19,21 @@ export const GET: APIRoute = async () => {
     // Add static pages
     urls.push(`${SITE_URL}/`);
     
-    // Fetch policies
-    const policiesSnapshot = await db.collection('policies').get();
-    policiesSnapshot.forEach((doc) => {
+    // Fetch policies, docs and menus
+    const [policies, docs, menus] = await Promise.all([
+      getCollection('policies'),
+      getCollection('docs'),
+      getCollection('menus'),
+    ]);
+    policies.forEach((doc) => {
       urls.push(`${SITE_URL}/policies/${doc.id}`);
     });
 
-    // Fetch docs
-    const docsSnapshot = await db.collection('docs').get();
-    docsSnapshot.forEach((doc) => {
+    docs.forEach((doc) => {
       urls.push(`${SITE_URL}/docs/${doc.id}`);
     });
 
-    // Fetch menus and recursively map items
-    const menusSnapshot = await db.collection('menus').get();
-    
+    // Recursively map menu items
     const parseItems = (items: any[]) => {
       if (!Array.isArray(items)) return;
       
@@ -47,12 +47,7 @@ export const GET: APIRoute = async () => {
       });
     };
 
-    menusSnapshot.docs.forEach((doc) => {
-      const data = doc.data();
-      if (data.items) {
-        parseItems(data.items);
-      }
-    });
+    menus.forEach((menu) => parseItems(menu.items));
 
     const uniqueUrls = [...new Set(urls)];
 

@@ -1,7 +1,8 @@
 ---
 import SEO from '../../components/SEO.astro';
+import Analytics from '../../components/Analytics.astro';
 import '../../styles/global.css';
-import { db } from '../../lib/firebase';
+import { getDocument } from '../../lib/firebase';
 
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
 
@@ -12,10 +13,7 @@ if (!slug) {
 
 let policy = null;
 try {
-	const doc = await db.collection('policies').doc(slug).get();
-	if (doc.exists) {
-		policy = doc.data();
-	}
+	policy = await getDocument('policies', slug);
 } catch (e) {
 	console.error('Error fetching policy:', e);
 }
@@ -23,8 +21,7 @@ try {
 if (!policy) {
 	// Fallback check: Did the user accidentally link to a doc using a relative link?
 	try {
-		const docFile = await db.collection('docs').doc(slug).get();
-		if (docFile.exists) return Astro.redirect(`/docs/${slug}`);
+		if (await getDocument('docs', slug)) return Astro.redirect(`/docs/${slug}`);
 	} catch (e) {
 		console.error('Error in fallback check:', e);
 	}
@@ -45,7 +42,7 @@ const updatedDate = new Date(policy.date).toDateString();
 		/>
 
 		<!-- Analytics -->
-		<script is:inline defer src="/_vercel/insights/script.js"></script>
+		<Analytics />
 	</head>
 	<body>
 		<main class="container">

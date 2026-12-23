@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
 import BackButton from '../components/BackButton.astro';
 ---
 
@@ -12,7 +13,7 @@ import BackButton from '../components/BackButton.astro';
 		<meta name="robots" content="noindex" />
 		
 		<!-- Analytics -->
-		<script is:inline defer src="/_vercel/insights/script.js"></script>
+		<Analytics />
 	</head>
 	<body>
 		<main class="container text-center">

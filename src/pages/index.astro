@@ -1,7 +1,8 @@
 ---
 import SEO from '../components/SEO.astro';
+import Analytics from '../components/Analytics.astro';
 import '../styles/global.css';
-import { db } from '../lib/firebase';
+import { getCollection, getDocument } from '../lib/firebase';
 import { menuItemHref } from '../lib/menu';
 
 // Ensure Vercel doesn't infinitely cache this SSR page, but keeps it fast
@@ -15,29 +16,27 @@ let policies: any[] = [];
 let menus: any[] = [];
 
 try {
-	const homeDoc = await db.collection('site_content').doc('home').get();
-	if (homeDoc.exists) {
-		const data = homeDoc.data();
-		if (data?.homeHtml) {
+	const [data, menuDocs, policyDocs] = await Promise.all([
+		getDocument('site_content', 'home'),
+		getCollection('menus'),
+		getCollection('policies'),
+	]);
+	menus = menuDocs.toSorted((a, b) => (a.order || 0) - (b.order || 0));
+	policies = policyDocs;
+
+	if (data) {
+		if (data.homeHtml) {
 			homeHtml = data.homeHtml;
-		} else if (data?.headline && data?.description) {
+		} else if (data.headline && data.description) {
 			homeHtml = `<h1 style="font-size: 3.5rem; margin-bottom: 1.5rem;">${data.headline}</h1>\n<p style="color: var(--text-muted); font-size: 1.25rem; margin-bottom: 2rem; max-width: 1000px; margin-left: auto; margin-right: auto;">${data.description}</p>`;
 		}
 	}
 
-	try {
-		const menusSnapshot = await db.collection('menus').orderBy('order', 'asc').get();
-		menus = menusSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-	} catch (e) {
-		const menusSnapshot = await db.collection('menus').get();
-		menus = menusSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-		menus.sort((a, b) => (a.order || 0) - (b.order || 0));
-	}
-
-	const policiesSnapshot = await db.collection('policies').get();
-	policies = policiesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 } catch (e) {
 	console.error('Error fetching data from Firestore:', e);
+	// Without this, a blank page would be served and indexed as if it were fine
+	Astro.response.status = 503;
+	Astro.response.headers.set('Cache-Control', 'no-store');
 }
 ---
 
@@ -49,7 +48,7 @@ try {
 		/>
 
 		<!-- Analytics -->
-		<script is:inline defer src="/_vercel/insights/script.js"></script>
+		<Analytics />
 		<style>
 			.hamburger-menu {
 				position: fixed;

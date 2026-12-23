@@ -10,19 +10,22 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "deploy": "astro build && wrangler deploy",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/vercel": "^10.0.8",
     "astro": "^6.4.6",
     "firebase": "^12.14.0",
-    "firebase-admin": "^13.10.0",
     "gray-matter": "^4.0.3"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
     "@types/node": "^22.20.8",
-    "typescript": "^5.9.3"
+    "firebase-admin": "^13.10.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "@astrojs/language-server": "2.16.16"

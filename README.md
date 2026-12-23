@@ -1,10 +1,10 @@
 # DineshReddy&Co website
 
-The public site at https://www.dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Vercel, with its content stored in Firestore.
+The public site at https://www.dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Cloudflare Workers or Vercel, with its content stored in Firestore.
 
 ## Setup
 
-Requires Node.js 22.12 or later (Vercel runs it on Node 24).
+Requires Node.js 22.12 or later.
 
 ```sh
 npm install
@@ -18,7 +18,30 @@ npm run dev            # http://localhost:4321
 | :-- | :-- |
 | `npm run dev` | Start the local dev server |
 | `npm run check` | Type-check the project |
-| `npm run build` | Build for production |
+| `npm run build` | Build for production (Cloudflare, unless Vercel runs it) |
+| `npm run preview` | Run the production build locally |
+| `npm run deploy` | Build and deploy to Cloudflare |
+
+## Deployment
+
+`astro.config.mjs` picks the host at build time: Vercel when Vercel runs the build, Cloudflare everywhere else.
+
+### Cloudflare Workers
+
+1. In the Cloudflare dashboard, go to **Workers & Pages**, create an application and import this repository.
+   Name it `drandco` to match `wrangler.jsonc`.
+2. Set the build command to `npm run build` and the deploy command to `npx wrangler deploy`.
+3. After the first deploy, open the Worker's **Settings > Variables and Secrets** and add these with the type
+   **Secret**: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`.
+   Plain text variables are removed by the next deploy; secrets are kept.
+4. Check the site on its `workers.dev` address. The home page returns a 503 error until the secrets are set.
+5. Add `www.dineshreddyco.com` under **Settings > Domains & Routes**. The domain must use Cloudflare's nameservers.
+
+For visitor statistics, turn on Web Analytics in the Cloudflare dashboard.
+
+### Vercel
+
+Vercel needs the same three variables, and deploys as before.
 
 ## Structure
 
@@ -27,14 +50,15 @@ public/            Static files (favicon, robots.txt)
 scripts/           One-off maintenance scripts
 src/components/    Shared Astro components
 src/data/          Built-in text for service pages not yet written in Firestore
-src/lib/           Firebase setup
+src/lib/           Firestore access and menu links
+src/middleware.ts  Security headers for rendered pages
 src/pages/         Routes
 src/styles/        Global CSS
 ```
 
 ## Routes and content
 
-There is no admin panel. Edit content directly in the Firebase console.
+There is no admin panel. Edit content directly in the Firebase console. Changes to menus and policies can take a minute or two to show.
 
 | Route | Firestore source |
 | :-- | :-- |

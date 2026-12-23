@@ -1,8 +1,9 @@
 ---
 import SEO from '../../components/SEO.astro';
+import Analytics from '../../components/Analytics.astro';
 import ServicePage from '../../components/ServicePage.astro';
 import '../../styles/global.css';
-import { db } from '../../lib/firebase';
+import { getCollection } from '../../lib/firebase';
 import { isPlaceholder, servicePages } from '../../data/service-pages';
 
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
@@ -14,9 +15,7 @@ if (!slug) {
 
 let customPage = null;
 try {
-	const snapshot = await db.collection('menus').get();
-	for (const doc of snapshot.docs) {
-		const menuData = doc.data();
+	for (const menuData of await getCollection('menus')) {
 		if (menuData.items) {
 			for (const item of menuData.items) {
 				if (item.type === 'page' && item.slug === slug) {
@@ -55,7 +54,7 @@ const servicePage = isPlaceholder(htmlContent) ? servicePages[slug] : undefined;
 		/>
 
 		<!-- Analytics -->
-		<script is:inline defer src="/_vercel/insights/script.js"></script>
+		<Analytics />
 	</head>
 	<body style="margin: 0; min-height: 100vh; display: flex; flex-direction: column;">
 		<main class="container">

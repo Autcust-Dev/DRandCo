@@ -1,0 +1,7 @@
+---
+// Vercel Web Analytics only exists on Vercel. On Cloudflare, turn on Web Analytics
+// in the dashboard instead; it needs no code here.
+const isVercel = import.meta.env.DEPLOY_TARGET === 'vercel';
+---
+
+{isVercel && <script is:inline defer src="/_vercel/insights/script.js"></script>}
