@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.dineshreddyco.com/sitemap.xml
+Sitemap: https://dineshreddyco.com/sitemap.xml
 

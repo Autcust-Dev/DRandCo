@@ -1,6 +1,6 @@
 # DineshReddy&Co website
 
-The public site at https://www.dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Cloudflare Workers or Vercel, with its content stored in Firestore.
+The public site at https://dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Cloudflare Workers or Vercel, with its content stored in Firestore.
 
 ## Setup
 
@@ -35,7 +35,9 @@ npm run dev            # http://localhost:4321
    **Secret**: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`.
    Plain text variables are removed by the next deploy; secrets are kept.
 4. Check the site on its `workers.dev` address. The home page returns a 503 error until the secrets are set.
-5. Add `www.dineshreddyco.com` under **Settings > Domains & Routes**. The domain must use Cloudflare's nameservers.
+5. Add `dineshreddyco.com` under **Settings > Domains & Routes** as a custom domain. The domain must use Cloudflare's nameservers.
+6. `www` only redirects to the main address. It needs a proxied `CNAME` record from `www` to `dineshreddyco.com`, and a
+   Redirect Rule from `https://www.*` to the main address.
 
 For visitor statistics, turn on Web Analytics in the Cloudflare dashboard.
 

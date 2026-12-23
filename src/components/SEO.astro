@@ -12,7 +12,8 @@ const {
   title,
   description,
   image = "/favicon.jpg",
-  canonicalUrl = Astro.url.href,
+  // Always the main address, even when the page is opened on another one
+  canonicalUrl = new URL(Astro.url.pathname, Astro.site).href,
   type = "website",
   noindex = false,
 } = Astro.props;
@@ -45,14 +46,14 @@ const {
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={new URL(image, canonicalUrl)} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={canonicalUrl} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta property="twitter:image" content={new URL(image, canonicalUrl)} />
 
 <!-- Designed, Developed & Powered by Autcust ,  https://autcust.com/ -->
 <script is:inline type="application/ld+json" set:html={JSON.stringify({

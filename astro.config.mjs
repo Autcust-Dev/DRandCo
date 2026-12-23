@@ -10,7 +10,7 @@ const secret = () => envField.string({ context: 'server', access: 'secret', opti
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.dineshreddyco.com',
+  site: 'https://dineshreddyco.com',
   output: 'server',
   // Images are served as they are, so no Cloudflare Images binding is needed
   adapter: isVercel ? vercel() : cloudflare({ imageService: 'passthrough' }),

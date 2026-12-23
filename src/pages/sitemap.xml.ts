@@ -2,7 +2,8 @@ import type { APIRoute } from 'astro';
 import { getCollection } from '../lib/firebase';
 import { menuItemHref } from '../lib/menu';
 
-const SITE_URL = 'https://www.dineshreddyco.com';
+// The `site` value in astro.config.mjs, without its trailing slash
+const SITE_URL = import.meta.env.SITE.replace(/\/$/, '');
 
 const escapeXml = (value: string) =>
   value
