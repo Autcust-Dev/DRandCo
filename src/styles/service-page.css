@@ -1,0 +1,298 @@
+/*
+ * Look of the service pages. The designs saved in Firestore bring their own older styles,
+ * so everything here is scoped to `.service-page`, which makes it win over them.
+ */
+.service-page {
+  --primary-color: var(--navy);
+  --primary-light: var(--navy);
+  --secondary-color: var(--gold);
+  --accent-color: var(--navy);
+  --text-light: var(--text-muted);
+  background: #ffffff;
+  overflow-wrap: break-word;
+}
+
+.service-page h1,
+.service-page h2,
+.service-page h3,
+.service-page h4 {
+  font-family: var(--font-heading);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+.service-page .container {
+  max-width: 1280px;
+  padding: 0 24px;
+}
+
+.service-page .btn {
+  padding: 14px 32px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+.service-page .btn:hover {
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+/* Banner */
+.service-page .page-hero {
+  padding: 88px 0;
+  border-bottom: 6px solid var(--gold);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(circle at 75% 30%, #1b5474, var(--navy) 55%, var(--navy-deep));
+  text-align: center;
+}
+
+.service-page .page-hero h1 {
+  color: #ffffff;
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.service-page .page-hero p {
+  max-width: 800px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+/* Cards */
+.service-page .service-details,
+.service-page .process-section,
+.service-page .cta-section {
+  padding: 88px 0;
+}
+
+.service-page .content-header {
+  max-width: 860px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+.service-page .content-header h2,
+.service-page .process-section h2,
+.service-page .cta-section h2 {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.service-page .content-header h2,
+.service-page .cta-section h2 {
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+
+.service-page .content-header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.service-page :is(.compliance-grid, .benefits-grid, .entity-grid, .office-grid) {
+  gap: 28px;
+  counter-reset: card;
+}
+
+.service-page .compliance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card) {
+  position: relative;
+  padding: 36px 32px;
+  border: 1px solid var(--border-color);
+  border-radius: 24px 24px 4px 24px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(7, 29, 44, 0.06);
+  counter-increment: card;
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card)::before {
+  content: counter(card, decimal-leading-zero);
+  position: absolute;
+  inset: 18px 26px auto auto;
+  width: auto;
+  height: auto;
+  background: none;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--navy);
+  font-family: var(--font-heading);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card):hover {
+  border-color: var(--gold);
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card) > svg {
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border-radius: 20px 34px 34px 34px;
+  background: var(--navy);
+  stroke: var(--gold);
+  stroke-width: 1.6;
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card) h3 {
+  padding-right: 64px;
+  color: var(--navy);
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+}
+
+.service-page :is(.compliance-card, .benefit-card) > svg ~ h3 {
+  padding-right: 0;
+}
+
+.service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card) p {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* Steps */
+.service-page .process-section {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.04) 25%, transparent 25% 75%, rgba(255, 255, 255, 0.04) 75%) 0 0 / 180px 180px,
+    var(--navy);
+}
+
+.service-page .process-section h2 {
+  margin-bottom: 56px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.service-page .process-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.service-page .process-step {
+  padding: 28px 22px;
+  border: solid var(--gold);
+  border-width: 3px 0 0 3px;
+  border-radius: 6px;
+  background: #ffffff;
+  text-align: left;
+}
+
+.service-page .step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 46px;
+  height: auto;
+  min-height: 46px;
+  margin: 0 0 18px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 23px;
+  background: var(--navy);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.service-page .process-step h4 {
+  color: var(--navy);
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.service-page .process-step p {
+  margin-bottom: 0;
+  color: var(--text-muted);
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.service-page .process-note {
+  max-width: 800px;
+  margin: 48px auto 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.service-page .cta-section {
+  background: var(--mist);
+  text-align: center;
+}
+
+.service-page .cta-section p {
+  max-width: 640px;
+  margin: 0 auto 32px;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 1080px) {
+  .service-page .process-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .service-page .compliance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-page .page-hero,
+  .service-page .service-details,
+  .service-page .process-section,
+  .service-page .cta-section {
+    padding: 64px 0;
+  }
+
+  .service-page .page-hero h1 {
+    font-size: 2.4rem;
+  }
+
+  .service-page .content-header h2,
+  .service-page .process-section h2,
+  .service-page .cta-section h2 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .service-page .container {
+    padding: 0 16px;
+  }
+
+  .service-page .page-hero h1 {
+    font-size: 1.9rem;
+  }
+
+  .service-page .page-hero p {
+    font-size: 1.05rem;
+  }
+
+  .service-page .process-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-page :is(.compliance-card, .benefit-card, .entity-card, .office-card) {
+    padding: 28px 22px;
+  }
+}

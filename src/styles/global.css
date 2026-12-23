@@ -1,16 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap');
 
 :root {
+  --navy: #0b2a3f;
+  --navy-deep: #071d2c;
+  --gold: #e9b872;
+  --gold-dark: #9a6414;
+  --mist: #f3f6f8;
   --bg-dark: #ffffff;
   --bg-gradient: none;
-  --text-main: #1F5882;
-  --text-muted: rgba(31, 88, 130, 0.7);
-  --accent-primary: #1F5882;
-  --accent-secondary: #164366;
-  --border-color: rgba(31, 88, 130, 0.2);
-  --glass-bg: rgba(31, 88, 130, 0.05);
-  --glass-bg-hover: rgba(31, 88, 130, 0.1);
-  --font-main: 'Lora', serif;
+  --text-main: #1d3342;
+  --text-muted: #4a5f6d;
+  --accent-primary: var(--navy);
+  --accent-secondary: var(--gold-dark);
+  --border-color: rgba(11, 42, 63, 0.16);
+  --glass-bg: #f3f6f8;
+  --glass-bg-hover: #f3f6f8;
+  --font-main: 'Inter', sans-serif;
+  --font-heading: 'Poppins', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps section titles clear of the sticky header */
+  scroll-padding-top: 90px;
+}
+
+body > main {
+  flex: 1 0 auto;
 }
 
 * {
@@ -30,6 +46,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Typography */
@@ -39,6 +57,8 @@ h3,
 h4,
 h5,
 h6 {
+  color: var(--navy);
+  font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.3;
   margin-bottom: 1.2rem;
@@ -48,7 +68,7 @@ h6 {
 h1 {
   font-size: 3.5rem;
   color: var(--accent-primary);
-  text-shadow: 0 4px 24px rgba(31, 88, 130, 0.1);
+  text-shadow: 0 4px 24px rgba(11, 42, 63, 0.1);
 }
 
 h2 {
@@ -130,16 +150,16 @@ a:hover {
   border-radius: 12px;
   font-weight: 600;
   letter-spacing: 0.5px;
-  box-shadow: 0 4px 15px rgba(31, 88, 130, 0.2);
+  box-shadow: 0 4px 15px rgba(11, 42, 63, 0.2);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  border: 1px solid rgba(31, 88, 130, 0.1);
+  border: 1px solid rgba(11, 42, 63, 0.1);
   cursor: pointer;
   text-shadow: none;
 }
 
 .btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(31, 88, 130, 0.3);
+  box-shadow: 0 8px 25px rgba(11, 42, 63, 0.3);
   color: var(--accent-primary);
   background: #ffffff;
   border-color: var(--accent-primary);
@@ -157,9 +177,9 @@ a:hover {
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  box-shadow: 0 8px 25px rgba(31, 88, 130, 0.2);
+  box-shadow: 0 8px 25px rgba(11, 42, 63, 0.2);
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  border: 1px solid rgba(31, 88, 130, 0.1);
+  border: 1px solid rgba(11, 42, 63, 0.1);
   cursor: pointer;
   text-decoration: none;
   width: 100%;
@@ -169,7 +189,7 @@ a:hover {
 
 .btn-huge:hover {
   transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 15px 35px rgba(31, 88, 130, 0.3);
+  box-shadow: 0 15px 35px rgba(11, 42, 63, 0.3);
   background: #ffffff;
   color: var(--accent-primary);
 }
@@ -208,49 +228,6 @@ a:hover {
   width: 100%;
 }
 
-.site-footer {
-  margin-top: auto;
-  border-top: 1px solid var(--border-color);
-  background: var(--glass-bg);
-  padding: 3rem 0 1rem;
-}
-
-.footer-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
-.footer-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-
-.footer-heading {
-  font-size: 1.2rem;
-  margin-bottom: 1rem;
-  color: var(--text-main);
-}
-
-.footer-links a {
-  color: var(--text-muted);
-}
-
-.footer-links a:hover {
-  color: var(--accent-primary);
-}
-
-.footer-bottom p {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin: 0;
-}
-
 /* Lists */
 .policy-list {
   list-style: none;
@@ -263,7 +240,7 @@ a:hover {
   display: flex;
   align-items: center;
   padding: 1.25rem 1.75rem;
-  background: rgba(31, 88, 130, 0.02);
+  background: rgba(11, 42, 63, 0.02);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   color: var(--text-main);
@@ -272,10 +249,10 @@ a:hover {
 }
 
 .policy-list li a:hover {
-  background: rgba(31, 88, 130, 0.06);
+  background: rgba(11, 42, 63, 0.06);
   border-color: var(--accent-primary);
   transform: translateX(6px);
-  box-shadow: 0 4px 20px rgba(31, 88, 130, 0.1);
+  box-shadow: 0 4px 20px rgba(11, 42, 63, 0.1);
 }
 
 /* Divider */

@@ -1,0 +1,238 @@
+---
+// The menu button and its panel. SiteHeader places it at the top left of every page.
+import { menuItemHref } from '../lib/menu';
+
+interface Props {
+	menus: any[];
+	policies: any[];
+}
+
+const { menus, policies } = Astro.props;
+const siteUrl = Astro.site?.href ?? Astro.url.origin;
+---
+
+<nav class="hamburger-menu" aria-label="Main menu">
+	<input type="checkbox" id="menu-toggle" aria-label="Open navigation menu" />
+	<label for="menu-toggle" class="menu-icon">
+		<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+			<line x1="3" y1="12" x2="21" y2="12"></line>
+			<line x1="3" y1="6" x2="21" y2="6"></line>
+			<line x1="3" y1="18" x2="21" y2="18"></line>
+		</svg>
+	</label>
+	
+	<div class="menu-content">
+		<div class="menu-label">Navigation</div>
+		<a href="/" class="menu-link">Home</a>
+		<a href="/#about" class="menu-link">About</a>
+		<a href="#contact" class="menu-link">Contact</a>
+		
+		<div class="divider-small"></div>
+		
+		{menus.map(menu => (
+			<>
+				<div class="menu-label">{menu.title}</div>
+				{menu.items && menu.items.map((item: any) => (
+					item.type === 'submenu' ? (
+						<details class="submenu-container">
+							<summary class="sub-menu-link submenu-toggle">
+								{item.label}
+								<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+							</summary>
+							<div>
+								{item.items && item.items.map((child: any) => (
+									<a href={menuItemHref(child, siteUrl)} class="grand-child-link">{child.label}</a>
+								))}
+							</div>
+						</details>
+					) : (
+						<a href={menuItemHref(item, siteUrl)} class="sub-menu-link">{item.label}</a>
+					)
+				))}
+				<div class="divider-small"></div>
+			</>
+		))}
+		
+		{policies.length > 0 && (
+			<>
+				<div class="menu-label">Company Policies</div>
+				{policies.map(policy => (
+					<a href={`/policies/${policy.slug}`} class="menu-link">{policy.title}</a>
+				))}
+			</>
+		)}
+	</div>
+</nav>
+
+<script>
+	const menu = document.querySelector<HTMLElement>('.hamburger-menu');
+	const toggle = document.querySelector<HTMLInputElement>('#menu-toggle');
+
+	if (menu && toggle) {
+		// Close after choosing a link or clicking anywhere outside the menu
+		document.addEventListener('click', (event) => {
+			const target = event.target as Element;
+			if (!menu.contains(target) || target.closest('.menu-content a')) toggle.checked = false;
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') toggle.checked = false;
+			else if (event.key === 'Enter' && event.target === toggle) toggle.checked = !toggle.checked;
+		});
+	}
+</script>
+
+<style>
+	.hamburger-menu {
+		position: relative;
+		flex-shrink: 0;
+		line-height: 1.6;
+	}
+
+	@media print {
+		.hamburger-menu {
+			display: none;
+		}
+	}
+
+	#menu-toggle {
+		position: absolute;
+		inset: 0;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	#menu-toggle:focus-visible + .menu-icon,
+	.submenu-toggle:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
+
+	.menu-icon {
+		cursor: pointer;
+		display: flex;
+		color: var(--navy);
+		padding: 12px;
+		background: var(--mist);
+		border: 1px solid var(--border-color);
+		border-radius: 8px;
+		transition: all 0.3s ease;
+	}
+
+	.menu-icon:hover {
+		background: #e9eef3;
+	}
+
+	.menu-content {
+		position: absolute;
+		top: 60px;
+		left: 0;
+		background: #ffffff;
+		border: 1px solid var(--border-color);
+		border-radius: 12px;
+		padding: 1.25rem;
+		width: 320px;
+		max-width: calc(100vw - 40px);
+		max-height: calc(100vh - 100px);
+		overflow-y: auto;
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(-10px);
+		transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		box-shadow: 0 8px 32px rgba(31, 88, 130, 0.15);
+	}
+
+	#menu-toggle:checked ~ .menu-content {
+		opacity: 1;
+		visibility: visible;
+		transform: translateY(0);
+	}
+
+	.menu-label {
+		display: block;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+		color: #4a6172;
+		margin-bottom: 0.75rem;
+		padding: 0 0.5rem;
+		font-weight: bold;
+	}
+
+	.menu-link {
+		display: block;
+		color: var(--navy);
+		text-decoration: none;
+		padding: 0.75rem 1rem;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		font-size: 0.95rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.menu-link:hover {
+		background: rgba(31, 88, 130, 0.08);
+		transform: translateX(4px);
+	}
+
+	.sub-menu-link {
+		display: block;
+		color: var(--navy);
+		text-decoration: none;
+		padding: 0.5rem 1rem 0.5rem 2rem;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		font-size: 0.85rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.sub-menu-link:hover {
+		background: rgba(31, 88, 130, 0.08);
+		transform: translateX(4px);
+	}
+	
+	.grand-child-link {
+		display: block;
+		color: #4a6172;
+		text-decoration: none;
+		padding: 0.4rem 1rem 0.4rem 3rem;
+		border-radius: 8px;
+		transition: all 0.3s ease;
+		font-size: 0.8rem;
+		margin-bottom: 0.2rem;
+	}
+
+	.grand-child-link:hover {
+		background: rgba(31, 88, 130, 0.05);
+		transform: translateX(4px);
+		color: var(--navy);
+	}
+
+	.submenu-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.submenu-toggle::-webkit-details-marker {
+		display: none;
+	}
+
+	.submenu-toggle svg {
+		flex-shrink: 0;
+		transition: transform 0.3s ease;
+	}
+
+	.submenu-container[open] .submenu-toggle svg {
+		transform: rotate(180deg);
+	}
+
+	.divider-small {
+		height: 1px;
+		background: var(--border-color);
+		margin: 1rem 0;
+	}
+</style>

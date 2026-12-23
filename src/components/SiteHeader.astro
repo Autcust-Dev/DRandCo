@@ -1,0 +1,373 @@
+---
+// Contact strip, header and menus, shown on every page. It loads its own links from Firestore.
+import NavMenu from './NavMenu.astro';
+import { site } from '../data/site';
+import { getCollection } from '../lib/firebase';
+import { menuItemHref } from '../lib/menu';
+
+const siteUrl = Astro.site?.href ?? Astro.url.origin;
+
+let menus: any[] = [];
+let policies: any[] = [];
+
+try {
+	const [menuDocs, policyDocs] = await Promise.all([getCollection('menus'), getCollection('policies')]);
+	menus = menuDocs.toSorted((a, b) => (a.order || 0) - (b.order || 0));
+	policies = policyDocs;
+} catch (e) {
+	// The page itself can still be shown, with only the fixed links
+	console.error('Error fetching the menu:', e);
+}
+---
+
+<div class="top-strip">
+	<div class="inner">
+		<div class="contact">
+			<a href={`mailto:${site.email}`}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"></path></svg>{site.email}
+			</a>
+			<a href={site.phoneHref}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"></path></svg>{site.phone}
+			</a>
+		</div>
+		<span class="hours">{site.hours}</span>
+	</div>
+</div>
+
+<div class="site-header">
+	<div class="inner">
+		<NavMenu menus={menus} policies={policies} />
+
+		<a href="/" class="brand">
+			<img src={site.logo} alt="CA India logo" height="52" />
+			<span class="brand-text">
+				<span class="brand-name">Dinesh Reddy <b>&amp;</b> Co.</span>
+				<span class="brand-tag">Chartered Accountants</span>
+			</span>
+		</a>
+
+		<nav class="links" aria-label="Quick links">
+			<a href="/">Home</a>
+			<a href="/#about">About</a>
+			{menus.map((menu) => (
+				<div class="has-drop">
+					<a href="/#services">
+						{menu.title}
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+					</a>
+					<div class="drop">
+						{menu.items?.map((item: any) => (
+							item.type === 'submenu' ? (
+								<div class="group">
+									<span>{item.label}</span>
+									{item.items?.map((child: any) => <a href={menuItemHref(child, siteUrl)}>{child.label}</a>)}
+								</div>
+							) : (
+								<a href={menuItemHref(item, siteUrl)}>{item.label}</a>
+							)
+						))}
+					</div>
+				</div>
+			))}
+			<a href="#contact">Contact</a>
+		</nav>
+
+		<a href="#contact" class="talk">Let's Talk</a>
+	</div>
+</div>
+
+<style>
+	.inner {
+		max-width: 1280px;
+		margin: 0 auto;
+		padding: 0 24px;
+		display: flex;
+		align-items: center;
+	}
+
+	svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		flex-shrink: 0;
+	}
+
+	.top-strip {
+		flex-shrink: 0;
+		background: linear-gradient(115deg, var(--navy-deep) 62%, var(--gold) calc(62% + 1px));
+		color: #ffffff;
+		font-size: 0.875rem;
+		line-height: 1.4;
+	}
+
+	.top-strip .inner {
+		min-height: 40px;
+		justify-content: space-between;
+	}
+
+	.contact {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 24px;
+	}
+
+	.contact a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: #ffffff;
+	}
+
+	.contact a:hover {
+		color: var(--gold);
+	}
+
+	.contact svg {
+		color: var(--gold);
+	}
+
+	.hours {
+		color: var(--navy-deep);
+		font-weight: 600;
+	}
+
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 1000;
+		flex-shrink: 0;
+		background: #ffffff;
+		box-shadow: 0 2px 16px rgba(7, 29, 44, 0.1);
+		font-family: var(--font-main);
+	}
+
+	.site-header .inner {
+		height: 80px;
+		gap: 18px;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		color: var(--navy);
+		margin-right: auto;
+	}
+
+	.brand img {
+		height: 52px;
+		width: auto;
+	}
+
+	.brand-text {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.brand-name {
+		font-family: var(--font-heading);
+		font-size: 1.35rem;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	.brand-name b {
+		color: var(--gold-dark);
+	}
+
+	.brand-tag {
+		font-size: 0.68rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.links > a,
+	.has-drop > a {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 10px 14px;
+		color: var(--navy);
+		font-weight: 600;
+		font-size: 1rem;
+	}
+
+	.links a:hover {
+		color: var(--gold-dark);
+	}
+
+	.has-drop {
+		position: relative;
+	}
+
+	.drop {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		width: 340px;
+		max-height: calc(100vh - 100px);
+		overflow-y: auto;
+		padding: 12px;
+		background: #ffffff;
+		border-top: 3px solid var(--gold);
+		border-radius: 0 0 14px 14px;
+		box-shadow: 0 20px 40px rgba(7, 29, 44, 0.18);
+		opacity: 0;
+		visibility: hidden;
+		transform: translateY(8px);
+		transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+	}
+
+	.has-drop:hover .drop,
+	.has-drop:focus-within .drop {
+		opacity: 1;
+		visibility: visible;
+		transform: none;
+	}
+
+	.drop a,
+	.group span {
+		display: block;
+		padding: 8px 12px;
+		border-radius: 8px;
+		color: var(--navy);
+		font-size: 0.94rem;
+		line-height: 1.4;
+	}
+
+	.drop a:hover {
+		background: var(--mist);
+	}
+
+	.group {
+		margin-bottom: 8px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	.group span {
+		color: var(--gold-dark);
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.talk {
+		padding: 13px 28px;
+		border-radius: 12px;
+		background: var(--navy);
+		color: #ffffff;
+		font-weight: 600;
+		line-height: 1.4;
+		white-space: nowrap;
+	}
+
+	.talk:hover {
+		background: var(--gold);
+		color: var(--navy-deep);
+	}
+
+	@media (max-width: 1080px) {
+		.links {
+			display: none;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.top-strip {
+			background: var(--navy-deep);
+			font-size: 0.8rem;
+		}
+
+		.top-strip .inner {
+			justify-content: center;
+			padding-block: 8px;
+		}
+
+		.contact {
+			justify-content: center;
+			gap: 4px 16px;
+		}
+
+		.hours {
+			display: none;
+		}
+
+		.inner {
+			padding: 0 16px;
+		}
+
+		.site-header .inner {
+			height: 68px;
+			gap: 12px;
+		}
+
+		.brand img {
+			height: 40px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.talk {
+			display: none;
+		}
+
+		.brand {
+			gap: 8px;
+		}
+
+		.brand-name {
+			font-size: 1.2rem;
+		}
+
+		.brand-tag {
+			font-size: 0.62rem;
+			letter-spacing: 0.16em;
+		}
+	}
+
+	@media (max-width: 350px) {
+		.site-header .inner {
+			gap: 8px;
+			padding: 0 10px;
+		}
+
+		.brand img {
+			height: 32px;
+		}
+
+		.brand-name {
+			font-size: 1.05rem;
+		}
+
+		.brand-tag {
+			letter-spacing: 0.08em;
+		}
+	}
+
+	@media print {
+		.site-header {
+			position: static;
+			box-shadow: none;
+		}
+
+		.links,
+		.talk {
+			display: none;
+		}
+	}
+</style>

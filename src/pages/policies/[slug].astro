@@ -1,6 +1,8 @@
 ---
 import SEO from '../../components/SEO.astro';
 import Analytics from '../../components/Analytics.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
 import '../../styles/global.css';
 import { getDocument } from '../../lib/firebase';
 
@@ -45,6 +47,7 @@ const updatedDate = new Date(policy.date).toDateString();
 		<Analytics />
 	</head>
 	<body>
+		<SiteHeader />
 		<main class="container">
 			<div class="glass-panel mb-4">
 				<a href="/" class="mb-4" style="display: inline-block;">&larr; Back to Home</a>
@@ -55,5 +58,6 @@ const updatedDate = new Date(policy.date).toDateString();
 				</div>
 			</div>
 		</main>
+		<SiteFooter />
 	</body>
 </html>

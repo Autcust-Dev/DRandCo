@@ -1,6 +1,6 @@
 # DineshReddy&Co website
 
-The public site at https://dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Cloudflare Workers or Vercel, with its content stored in Firestore.
+The public site at https://dineshreddyco.com. It is an [Astro](https://astro.build) site, server-rendered on Cloudflare Workers or Vercel, with its menus and service pages stored in Firestore.
 
 ## Setup
 
@@ -34,7 +34,7 @@ npm run dev            # http://localhost:4321
 3. After the first deploy, open the Worker's **Settings > Variables and Secrets** and add these with the type
    **Secret**: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`.
    Plain text variables are removed by the next deploy; secrets are kept.
-4. Check the site on its `workers.dev` address. The home page returns a 503 error until the secrets are set.
+4. Check the site on its `workers.dev` address. The menu shows no services until the secrets are set.
 5. Add `dineshreddyco.com` under **Settings > Domains & Routes** as a custom domain. The domain must use Cloudflare's nameservers.
 6. `www` only redirects to the main address. It needs a proxied `CNAME` record from `www` to `dineshreddyco.com`, and a
    Redirect Rule from `https://www.*` to the main address.
@@ -51,7 +51,7 @@ Vercel needs the same three variables, and deploys as before.
 public/            Static files (favicon, robots.txt)
 scripts/           One-off maintenance scripts
 src/components/    Shared Astro components
-src/data/          Built-in text for service pages not yet written in Firestore
+src/data/          Contact details, and built-in text for service pages not yet written in Firestore
 src/lib/           Firestore access and menu links
 src/middleware.ts  Security headers for rendered pages
 src/pages/         Routes
@@ -60,11 +60,11 @@ src/styles/        Global CSS
 
 ## Routes and content
 
-There is no admin panel. Edit content directly in the Firebase console. Changes to menus and policies can take a minute or two to show.
+There is no admin panel. Edit the home page in `src/components/HomePage.astro` and contact details in `src/data/site.ts`. Edit everything else in the Firebase console. Changes to menus and policies can take a minute or two to show.
 
 | Route | Firestore source |
 | :-- | :-- |
-| `/` | `site_content/home`, plus `menus` and `policies` for navigation |
+| `/` | None for the page itself. The header on every page uses `menus` and `policies` |
 | `/p/[slug]` | Items of type `page` inside `menus`, or `src/data/service-pages.ts` while that content is empty or "coming soon" |
 | `/policies/[slug]` | `policies` |
 | `/docs/[slug]` | `docs` |

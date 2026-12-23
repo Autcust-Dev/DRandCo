@@ -1,0 +1,160 @@
+---
+// Footer with contact details, shown on every page.
+import { site } from '../data/site';
+---
+
+<footer id="contact" class="site-footer">
+	<div class="grid">
+		<div>
+			<div class="name">Dinesh Reddy <b>&amp;</b> Co.</div>
+			<p>Your trusted partner for navigating complex financial landscapes. We deliver taxation, auditing and corporate advisory with precision and peace of mind.</p>
+			<a href={`mailto:${site.email}`} class="cta">Request a Proposal</a>
+		</div>
+		<div>
+			<h2>Explore</h2>
+			<ul>
+				<li><a href="/">Home</a></li>
+				<li><a href="/#about">About the Founder</a></li>
+				<li><a href="/#services">Our Services</a></li>
+				<li><a href={site.privacyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+			</ul>
+		</div>
+		<div>
+			<h2>Contact</h2>
+			<ul>
+				<li><a href={site.mapUrl} target="_blank" rel="noopener noreferrer">Masjid, Ambedkar Nagar, Dargamitta,<br />Nellore, Andhra Pradesh 524003</a></li>
+				<li><a href={site.phoneHref}>{site.phone}</a></li>
+				<li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+				<li>{site.hours}</li>
+			</ul>
+		</div>
+	</div>
+	<div class="copyright">&copy; {new Date().getFullYear()} Dinesh Reddy &amp; Co. All rights reserved. Professional services by N. Dinesh Reddy, CA.</div>
+</footer>
+
+<a href={site.phoneHref} class="call" aria-label={`Call ${site.phone}`}>
+	<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"></path></svg>
+</a>
+
+<style>
+	.site-footer {
+		flex-shrink: 0;
+		padding: 0;
+		background: var(--navy-deep);
+		color: rgba(255, 255, 255, 0.8);
+		font-family: var(--font-main);
+		font-size: 1rem;
+		border-top: 4px solid var(--gold);
+	}
+
+	.grid {
+		max-width: 1280px;
+		margin: 0 auto;
+		padding: 72px 24px 48px;
+		display: grid;
+		grid-template-columns: 1.6fr 1fr 1.4fr;
+		gap: 64px;
+	}
+
+	.name {
+		color: #ffffff;
+		font-family: var(--font-heading);
+		font-size: 1.6rem;
+		font-weight: 700;
+		margin-bottom: 16px;
+	}
+
+	.name b {
+		color: var(--gold);
+	}
+
+	p {
+		color: inherit;
+		margin-bottom: 28px;
+	}
+
+	h2 {
+		color: var(--gold);
+		font-family: var(--font-heading);
+		font-size: 1.15rem;
+		margin-bottom: 20px;
+	}
+
+	ul {
+		list-style: none;
+		padding: 0;
+	}
+
+	li {
+		margin-bottom: 14px;
+	}
+
+	li a {
+		color: inherit;
+	}
+
+	li a:hover {
+		color: var(--gold);
+	}
+
+	.cta {
+		display: inline-block;
+		padding: 13px 28px;
+		border-radius: 12px;
+		background: var(--gold);
+		color: var(--navy-deep);
+		font-weight: 600;
+	}
+
+	.cta:hover {
+		background: #ffffff;
+		color: var(--navy-deep);
+	}
+
+	.copyright {
+		padding: 24px 96px;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		text-align: center;
+		font-size: 0.875rem;
+	}
+
+	.call {
+		position: fixed;
+		right: 20px;
+		bottom: 20px;
+		z-index: 900;
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background: var(--gold);
+		color: var(--navy-deep);
+		box-shadow: 0 8px 24px rgba(7, 29, 44, 0.35);
+	}
+
+	.call:hover {
+		background: #ffffff;
+		color: var(--navy-deep);
+	}
+
+	@media (max-width: 900px) {
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 40px;
+			padding-top: 56px;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.grid {
+			padding-inline: 16px;
+		}
+	}
+
+	@media print {
+		.call {
+			display: none;
+		}
+	}
+</style>

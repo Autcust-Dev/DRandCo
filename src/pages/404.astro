@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import BackButton from '../components/BackButton.astro';
 ---
 
@@ -16,6 +18,7 @@ import BackButton from '../components/BackButton.astro';
 		<Analytics />
 	</head>
 	<body>
+		<SiteHeader />
 		<main class="container text-center">
 			<div style="text-align: left;">
 				<BackButton />
@@ -30,6 +33,7 @@ import BackButton from '../components/BackButton.astro';
 				</a>
 			</div>
 		</main>
+		<SiteFooter />
 	</body>
 </html>
 
