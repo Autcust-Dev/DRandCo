@@ -5,6 +5,7 @@ import ServicePage from '../../components/ServicePage.astro';
 import '../../styles/global.css';
 import { getCollection } from '../../lib/firebase';
 import { isPlaceholder, servicePages } from '../../data/service-pages';
+import { isFullPage } from '../../lib/page';
 
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
 
@@ -57,17 +58,19 @@ const servicePage = isPlaceholder(htmlContent) ? servicePages[slug] : undefined;
 		<Analytics />
 	</head>
 	<body style="margin: 0; min-height: 100vh; display: flex; flex-direction: column;">
-		<main class="container">
-			<div class="glass-panel mb-4">
-				<a href="/" class="mb-4" style="display: inline-block;">&larr; Back to Home</a>
-				<h1>{customPage.label}</h1>
-				<hr class="divider" />
-				{servicePage ? (
-					<div class="markdown-content"><ServicePage content={servicePage} /></div>
-				) : (
+		{servicePage ? (
+			<main class="markdown-content"><ServicePage content={servicePage} /></main>
+		) : isFullPage(htmlContent) ? (
+			<main class="markdown-content" set:html={htmlContent}></main>
+		) : (
+			<main class="container">
+				<div class="glass-panel mb-4">
+					<a href="/" class="mb-4" style="display: inline-block;">&larr; Back to Home</a>
+					<h1>{customPage.label}</h1>
+					<hr class="divider" />
 					<div class="markdown-content" set:html={htmlContent}></div>
-				)}
-			</div>
-		</main>
+				</div>
+			</main>
+		)}
 	</body>
 </html>
