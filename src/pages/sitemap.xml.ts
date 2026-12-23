@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { db } from '../lib/firebase';
+import { menuItemHref } from '../lib/menu';
 
 const SITE_URL = 'https://www.dineshreddyco.com';
 
@@ -37,12 +38,9 @@ export const GET: APIRoute = async () => {
       if (!Array.isArray(items)) return;
       
       items.forEach(item => {
-        if (item.type === 'page' && item.slug) {
-          urls.push(`${SITE_URL}/p/${item.slug}`);
-        } else if (item.type === 'link' && item.url) {
-          if (item.url.startsWith('/')) {
-             urls.push(`${SITE_URL}${item.url}`);
-          }
+        if ((item.type === 'page' && item.slug) || (item.type === 'link' && item.url)) {
+          const path = menuItemHref(item, SITE_URL).split('#')[0];
+          if (path.startsWith('/')) urls.push(`${SITE_URL}${path}`);
         } else if (item.type === 'submenu' && item.items) {
           parseItems(item.items); // Recursive call for grandchildren
         }

@@ -2,9 +2,12 @@
 import SEO from '../components/SEO.astro';
 import '../styles/global.css';
 import { db } from '../lib/firebase';
+import { menuItemHref } from '../lib/menu';
 
 // Ensure Vercel doesn't infinitely cache this SSR page, but keeps it fast
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
+
+const siteUrl = Astro.site?.href ?? Astro.url.origin;
 
 let homeHtml = ``;
 let policies: any[] = [];
@@ -56,7 +59,17 @@ try {
 			}
 
 			#menu-toggle {
-				display: none;
+				position: absolute;
+				inset: 0;
+				margin: 0;
+				opacity: 0;
+				pointer-events: none;
+			}
+
+			#menu-toggle:focus-visible + .menu-icon,
+			.submenu-toggle:focus-visible {
+				outline: 2px solid var(--accent-primary);
+				outline-offset: 2px;
 			}
 
 			.menu-icon {
@@ -86,7 +99,10 @@ try {
 				border: 1px solid var(--border-color);
 				border-radius: 12px;
 				padding: 1.25rem;
-				min-width: 280px;
+				width: 320px;
+				max-width: calc(100vw - 40px);
+				max-height: calc(100vh - 100px);
+				overflow-y: auto;
 				opacity: 0;
 				visibility: hidden;
 				transform: translateY(-10px);
@@ -160,16 +176,25 @@ try {
 				color: var(--text-main);
 			}
 
-			.submenu-container {
-				position: relative;
+			.submenu-toggle {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				cursor: pointer;
+				list-style: none;
 			}
-			
-			.grand-children-wrapper {
+
+			.submenu-toggle::-webkit-details-marker {
 				display: none;
 			}
 
-			.submenu-container:hover .grand-children-wrapper {
-				display: block;
+			.submenu-toggle svg {
+				flex-shrink: 0;
+				transition: transform 0.3s ease;
+			}
+
+			.submenu-container[open] .submenu-toggle svg {
+				transform: rotate(180deg);
 			}
 
 			.divider-small {
@@ -181,7 +206,7 @@ try {
 	</head>
 	<body style="margin: 0; position: relative; min-height: 100vh; display: flex; flex-direction: column; padding-top: 2rem;">
 		<nav class="hamburger-menu">
-			<input type="checkbox" id="menu-toggle" />
+			<input type="checkbox" id="menu-toggle" aria-label="Open navigation menu" />
 			<label for="menu-toggle" class="menu-icon">
 				<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
 					<line x1="3" y1="12" x2="21" y2="12"></line>
@@ -201,16 +226,19 @@ try {
 						<div class="menu-label">{menu.title}</div>
 						{menu.items && menu.items.map((item: any) => (
 							item.type === 'submenu' ? (
-								<div class="submenu-container">
-									<div class="sub-menu-link" style="color: var(--text-main); margin-bottom: 0;">{item.label}</div>
-									<div class="grand-children-wrapper">
+								<details class="submenu-container">
+									<summary class="sub-menu-link submenu-toggle">
+										{item.label}
+										<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+									</summary>
+									<div>
 										{item.items && item.items.map((child: any) => (
-											<a href={child.type === 'page' ? `/p/${child.slug}` : child.url} class="grand-child-link">{child.label}</a>
+											<a href={menuItemHref(child, siteUrl)} class="grand-child-link">{child.label}</a>
 										))}
 									</div>
-								</div>
+								</details>
 							) : (
-								<a href={item.type === 'page' ? `/p/${item.slug}` : item.url} class="sub-menu-link">{item.label}</a>
+								<a href={menuItemHref(item, siteUrl)} class="sub-menu-link">{item.label}</a>
 							)
 						))}
 						<div class="divider-small"></div>
@@ -233,6 +261,23 @@ try {
 
 		</main>
 
+		<script>
+			const menu = document.querySelector<HTMLElement>('.hamburger-menu');
+			const toggle = document.querySelector<HTMLInputElement>('#menu-toggle');
+
+			if (menu && toggle) {
+				// Close after choosing a link or clicking anywhere outside the menu
+				document.addEventListener('click', (event) => {
+					const target = event.target as Element;
+					if (!menu.contains(target) || target.closest('.menu-content a')) toggle.checked = false;
+				});
+
+				document.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape') toggle.checked = false;
+					else if (event.key === 'Enter' && event.target === toggle) toggle.checked = !toggle.checked;
+				});
+			}
+		</script>
 	</body>
 </html>
 
