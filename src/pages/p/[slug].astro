@@ -1,7 +1,9 @@
 ---
 import SEO from '../../components/SEO.astro';
+import ServicePage from '../../components/ServicePage.astro';
 import '../../styles/global.css';
 import { db } from '../../lib/firebase';
+import { isPlaceholder, servicePages } from '../../data/service-pages';
 
 Astro.response.headers.set('Cache-Control', 's-maxage=1, stale-while-revalidate=59');
 
@@ -39,14 +41,16 @@ if (!customPage) {
 	return Astro.redirect('/404');
 }
 
+// Use the built-in content only while the Firestore entry is still a placeholder
 const htmlContent = customPage.content;
+const servicePage = isPlaceholder(htmlContent) ? servicePages[slug] : undefined;
 ---
 
 <html lang="en">
 	<head>
 		<SEO 
 			title={`${customPage.label} | DineshReddy&Co`}
-			description={`Read the ${customPage.label} page for DineshReddy&Co.`}
+			description={servicePage?.description ?? `Read the ${customPage.label} page for DineshReddy&Co.`}
 			type="article"
 		/>
 
@@ -59,8 +63,11 @@ const htmlContent = customPage.content;
 				<a href="/" class="mb-4" style="display: inline-block;">&larr; Back to Home</a>
 				<h1>{customPage.label}</h1>
 				<hr class="divider" />
-				<div class="markdown-content" set:html={htmlContent}>
-				</div>
+				{servicePage ? (
+					<div class="markdown-content"><ServicePage content={servicePage} /></div>
+				) : (
+					<div class="markdown-content" set:html={htmlContent}></div>
+				)}
 			</div>
 		</main>
 	</body>

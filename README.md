@@ -26,6 +26,7 @@ npm run dev            # http://localhost:4321
 public/            Static files (favicon, robots.txt)
 scripts/           One-off maintenance scripts
 src/components/    Shared Astro components
+src/data/          Built-in text for service pages not yet written in Firestore
 src/lib/           Firebase setup
 src/pages/         Routes
 src/styles/        Global CSS
@@ -38,7 +39,7 @@ There is no admin panel. Edit content directly in the Firebase console.
 | Route | Firestore source |
 | :-- | :-- |
 | `/` | `site_content/home`, plus `menus` and `policies` for navigation |
-| `/p/[slug]` | Items of type `page` inside `menus` |
+| `/p/[slug]` | Items of type `page` inside `menus`, or `src/data/service-pages.ts` while that content is empty or "coming soon" |
 | `/policies/[slug]` | `policies` |
 | `/docs/[slug]` | `docs` |
 | `/sitemap.xml` | `policies`, `docs` and `menus` |
